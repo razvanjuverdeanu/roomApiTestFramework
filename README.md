@@ -109,14 +109,6 @@ The suite uses two ordered Surefire executions against the same AUT and database
 - Scenarios without `@serial` run first. They do not call the global reset endpoint and create/use their own reservation IDs and dynamically generated intervals.
 - Scenarios tagged `@serial` run afterward, sequentially. A Cucumber `@Before("@serial")` hook calls `POST /api/test/reset` before each such scenario and verifies `{"status":"RESET_COMPLETED"}`.
 
-The scenarios that inspect global reservation-list state (`List active and cancelled reservations in ascending ID order` and `Return an empty list when no reservations exist`) are tagged `@serial`, because their assertions depend on the complete shared database state.
-
-The scenarios that assert reservation ID `999` is missing are also tagged `@serial` to ensure that the ID is guaranteed to be absent.
-
-The serial phase runs after the parallel phase, so its reset cannot interfere with concurrent scenarios.
-
-Parallel scenarios must not assume a globally empty reservation list or fixed next reservation ID. Their test data uses dynamic future intervals to reduce collisions.
-
 ## Project layout
 
 ```text
@@ -156,9 +148,3 @@ REST Assured serializes request DTOs to JSON and deserializes response bodies in
 - Rooms: predefined room data, ascending IDs, room lookup and missing room.
 - Availability: active versus cancelled reservations, overlaps, adjacent intervals and the same interval validation rules as creation.
 - Test reset: invoked and checked before each `@serial` scenario.
-
-## Notes on API contract assumptions
-
-The supplied specification explicitly states HTTP 404 for missing reservations (cancellation) and the project asserts that contract. For successful create/cancel operations, tests assert a 2xx status where the specification did not state the exact success code. For invalid input, tests assert a 4xx client-error response because the exact validation status (for example 400 versus 422) was not specified. The tests assert HTTP 200 for successful GET operations and the reset response's status payload.
-
-The availability endpoint uses the required path parameter `id` and query parameters `startTime` and `endTime`. REST Assured performs query-parameter encoding; offset values containing `+` are sent URL-encoded rather than being interpreted as spaces.
