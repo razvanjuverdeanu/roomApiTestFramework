@@ -58,7 +58,7 @@ To change the parallel thread count, update these properties in `pom.xml`:
 To run all scenarios sequentially, disable Cucumber parallel execution:
 
 ```bash
-mvn clean test -Dcucumber.parallel.enabled=false
+mvn clean test "-Dcucumber.parallel.enabled=false"
 ```
 
 In this mode:
@@ -75,7 +75,7 @@ No source-code changes are required when switching between the two execution mod
 | Mode | Command | Execution |
 |---|---|---|
 | Parallel | `mvn clean test` | Non-serial scenarios run concurrently; serial scenarios run afterward |
-| Sequential | `mvn clean test -Dcucumber.parallel.enabled=false` | All scenarios run sequentially |
+| Sequential | `mvn clean test "-Dcucumber.parallel.enabled=false"` | All scenarios run sequentially |
 
 ### **TL;DR – Run all tests sequentially**
 
